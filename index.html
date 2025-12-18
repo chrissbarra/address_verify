@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mailing Address Checker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 2rem;
+    }
+    .card {
+      max-width: 520px;
+      margin: auto;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: vertical;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+    .result {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .valid {
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      color: #065f46;
+    }
+    .invalid {
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #7f1d1d;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Mailing Address Checker (US)</h1>
+    <p>Paste a US mailing address below:</p>
+
+    <textarea id="address" placeholder="123 Main St, Springfield, IL 62704"></textarea>
+    <button onclick="checkAddress()">Check Address</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const STATES = new Set([
+      "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA",
+      "HI","ID","IL","IN","IA","KS","KY","LA","ME","MD",
+      "MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ",
+      "NM","NY","NC","ND","OH","OK","OR","PA","RI","SC",
+      "SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"
+    ]);
+
+    const ADDRESS_RE = /^(\d+\s+[^,]+),\s*([A-Za-z .'-]+),\s*([A-Z]{2})\s+(\d{5})(?:-\d{4})?$/;
+
+    function titleCase(str) {
+      return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function checkAddress() {
+      const input = document.getElementById("address").value.trim();
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+
+      const match = input.match(ADDRESS_RE);
+      if (!match) {
+        showError("Address does not match standard US format");
+        return;
+      }
+
+      const [_, street, city, state, zip] = match;
+
+      if (!STATES.has(state)) {
+        showError("Invalid US state abbreviation");
+        return;
+      }
+
+      const normalized = `${titleCase(street)}, ${titleCase(city)}, ${state} ${zip}`;
+      resultDiv.className = "result valid";
+      resultDiv.innerHTML = `<strong>VALID ADDRESS</strong><br>${normalized}`;
+    }
+
+    function showError(msg) {
+      const resultDiv = document.getElementById("result");
+      resultDiv.className = "result invalid";
+      resultDiv.innerHTML = `<strong>INVALID ADDRESS</strong><br>${msg}`;
+    }
+  </script>
+</body>
+</html>
